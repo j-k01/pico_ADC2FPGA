@@ -1,0 +1,236 @@
+;
+; A PIO program for a single SPI lane.
+; Can be used in parallel with other state machines.
+; - CPHA = 0
+;
+
+.program single_spi
+.side_set 1 opt
+
+; This program is for a single data lane.
+; The 'leader' SM will use side-setting for SCK and a 'set' pin for CSn.
+; 'Follower' SMs will not.
+;
+; Pin configuration:
+; - side-set 0: SCK
+; - set pin 0: CSn (active low)
+; - out pin 0: MOSI
+
+.wrap_target
+public entry_point:
+    pull block             ; 1. First barrier: wait until SM has its 12-bit payload
+    irq set 1              ; 2. Notify CPU (all SMs assert IRQ1 when loaded)
+    wait 1 irq 0           ; 3. Second barrier: wait for master "Go" signal from CPU
+    
+    ; Leader asserts CSn.
+    set pins, 0
+
+    ; Unrolled loop for 12 bits
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+
+    ; Leader de-asserts CSn.
+    set pins, 1
+.wrap
+
+; -----------------------------------------------------------------------------
+; Variants with distinct ready IRQ numbers for per-state-machine readiness
+; -----------------------------------------------------------------------------
+
+.program single_spi_irq1
+.side_set 1 opt
+public entry_point:
+    pull block
+    irq set 1              ; ready -> IRQ1
+    wait 1 irq 0           ; wait for global GO (IRQ0)
+    set pins, 0
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    set pins, 1
+.wrap
+
+.program single_spi_irq2
+.side_set 1 opt
+public entry_point:
+    pull block
+    irq set 2              ; ready -> IRQ2
+    wait 1 irq 0
+    set pins, 0
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    set pins, 1
+.wrap
+
+.program single_spi_irq3
+.side_set 1 opt
+public entry_point:
+    pull block
+    irq set 3              ; ready -> IRQ3
+    wait 1 irq 0
+    set pins, 0
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    set pins, 1
+.wrap
+
+.program single_spi_irq4
+.side_set 1 opt
+public entry_point:
+    pull block
+    irq set 4              ; ready -> IRQ4
+    wait 1 irq 0
+    set pins, 0
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    out pins, 1            side 0 [1]
+    nop                    side 1 [1]
+    set pins, 1
+.wrap
+
+% c-sdk {
+#include "hardware/gpio.h"
+
+// C-SDK helper function to initialize a single state machine for this program.
+// The 'is_leader' flag determines if this SM should control SCK and CSn.
+static inline void single_spi_program_init(PIO pio, uint sm, uint offset, bool is_leader,
+                                           uint pin_mosi, uint pin_sck, uint pin_cs, float clkdiv) {
+    pio_sm_config c = single_spi_program_get_default_config(offset);
+
+    // Configure the 'out' pin for the single MOSI lane
+    sm_config_set_out_pins(&c, pin_mosi, 1);
+    
+    if (is_leader) {
+        // This SM is the leader, so it controls SCK and CSn
+        sm_config_set_sideset_pins(&c, pin_sck);
+        sm_config_set_set_pins(&c, pin_cs, 1);
+        // Initialize SCK and CSn GPIOs
+        pio_gpio_init(pio, pin_sck);
+        pio_gpio_init(pio, pin_cs);
+        // Set directions for SCK and CSn
+        pio_sm_set_pindirs_with_mask(pio, sm, (1u << pin_sck) | (1u << pin_cs), (1u << pin_sck) | (1u << pin_cs));
+    }
+
+    // Set the clock divider
+    sm_config_set_clkdiv(&c, clkdiv);
+
+    // Shift right, autopull, 12-bit threshold
+    sm_config_set_out_shift(&c, false, true, 12);
+
+    // Initialize the MOSI GPIO
+    pio_gpio_init(pio, pin_mosi);
+    // Set direction for MOSI
+    pio_sm_set_pindirs_with_mask(pio, sm, (1u << pin_mosi), (1u << pin_mosi));
+
+    // Load the configuration
+    pio_sm_init(pio, sm, offset, &c);
+}
+%}
+
